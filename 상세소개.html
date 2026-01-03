@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA EPIC - 우주에서 본 지구의 모습</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --accent-blue: #0b3d91;
+            --accent-red: #fc3d21;
+            --border-color: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --bg-card: #252b48;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --accent-blue: #4a90e2;
+            --accent-red: #ff6b6b;
+            --border-color: #3a4466;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Header and Navigation */
+        .header {
+            background: linear-gradient(135deg, var(--accent-blue), #1e5aa8);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px var(--shadow);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            padding: 5px;
+        }
+
+        .logo h1 {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary));
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .hero-image {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px var(--shadow);
+            animation: fadeInUp 1s ease 0.4s both;
+            margin: 2rem auto;
+            display: block;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .section {
+            margin-bottom: 4rem;
+            animation: fadeInUp 1s ease;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: var(--accent-blue);
+            border-left: 5px solid var(--accent-red);
+            padding-left: 1rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px var(--shadow);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            color: var(--accent-blue);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* Image Gallery */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            padding: 1rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, var(--accent-blue), #1e5aa8);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .info-box h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-box li {
+            padding: 0.5rem 0;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .info-box li:before {
+            content: "🌍";
+            position: absolute;
+            left: 0;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: var(--accent-blue);
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--accent-red);
+            border-radius: 50%;
+            border: 4px solid var(--bg-primary);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg-card);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: var(--accent-red);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .timeline::before {
+                left: 30px;
+            }
+
+            .timeline-item {
+                flex-direction: column !important;
+            }
+
+            .timeline-content {
+                width: 100%;
+                margin-left: 60px;
+            }
+
+            .timeline-dot {
+                left: 30px;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <svg class="logo-img" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#0b3d91"/>
+                    <circle cx="50" cy="50" r="30" fill="#4a90e2"/>
+                    <circle cx="50" cy="50" r="15" fill="#fc3d21"/>
+                </svg>
+                <h1 id="main-title">NASA EPIC</h1>
+            </div>
+            <div class="controls">
+                <button class="btn" id="lang-toggle" onclick="toggleLanguage()">🌐 English</button>
+                <button class="btn" id="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h2 id="hero-title">우주에서 본 지구의 실시간 모습</h2>
+            <p id="hero-subtitle">NASA의 EPIC 카메라가 150만 km 떨어진 우주에서 지구 전체를 촬영합니다</p>
+            <img class="hero-image floating" src="https://epic.gsfc.nasa.gov/archive/natural/2025/12/15/png/epic_1b_20251215114330.png" alt="EPIC Earth Image" id="live-image">
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- What is EPIC Section -->
+        <section class="section">
+            <h2 class="section-title" id="what-is-title">🌍 EPIC이란 무엇인가요?</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">📸</div>
+                    <h3 id="camera-title">특별한 카메라</h3>
+                    <p id="camera-desc">EPIC(Earth Polychromatic Imaging Camera)은 지구의 햇빛 받는 면 전체를 촬영하는 10채널 특수 카메라입니다. 일반 카메라와 달리 10가지 다른 색상 필터를 사용해요!</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🛰️</div>
+                    <h3 id="satellite-title">DSCOVR 위성</h3>
+                    <p id="satellite-desc">EPIC 카메라는 NOAA의 DSCOVR 위성에 탑재되어 있습니다. 2015년 2월 11일에 발사되어 지구-태양 라그랑주 L1 지점에 위치해 있어요.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📏</div>
+                    <h3 id="distance-title">완벽한 위치</h3>
+                    <p id="distance-desc">지구에서 약 150만 km 떨어진 곳에서 촬영합니다. 이 거리는 지구에서 달까지 거리의 약 4배입니다! 이 위치에서 지구 전체가 항상 햇빛을 받는 모습을 볼 수 있어요.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="section">
+            <h2 class="section-title" id="stats-title">📊 놀라운 수치들</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <span class="stat-number">10</span>
+                    <span class="stat-label" id="stat-channels">채널 카메라</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">150만</span>
+                    <span class="stat-label" id="stat-distance">km 거리</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">2048</span>
+                    <span class="stat-label" id="stat-pixels">픽셀 해상도</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">60~100</span>
+                    <span class="stat-label" id="stat-minutes">분마다 촬영</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it Works Section -->
+        <section class="section">
+            <h2 class="section-title" id="how-title">🔬 어떻게 작동하나요?</h2>
+            
+            <div class="info-box">
+                <h3 id="camera-features-title">🎯 EPIC 카메라의 특별한 기능</h3>
+                <ul>
+                    <li id="feature-1"><strong>10가지 색상 필터:</strong> 자외선부터 근적외선까지 다양한 파장을 감지합니다 (317nm~780nm)</li>
+                    <li id="feature-2"><strong>큰 망원경:</strong> 30cm 구경의 카세그레인 망원경을 사용해요</li>
+                    <li id="feature-3"><strong>고해상도 센서:</strong> 2048x2048 픽셀 CCD 센서로 선명한 이미지를 만들어요</li>
+                    <li id="feature-4"><strong>스마트 촬영:</strong> 이중 필터 휠과 회전 셔터로 정밀하게 노출을 조절합니다</li>
+                </ul>
+            </div>
+
+            <div class="card-grid" style="margin-top: 2rem;">
+                <div class="card">
+                    <div class="card-icon">🌈</div>
+                    <h3 id="spectrum-title">다양한 파장 측정</h3>
+                    <p id="spectrum-desc">EPIC은 우리 눈으로 볼 수 없는 자외선과 근적외선까지 감지합니다. 각 파장은 오존, 에어로졸, 구름, 식물 등 다른 것들을 관찰하는데 사용됩니다.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎨</div>
+                    <h3 id="color-title">실제 색상 이미지</h3>
+                    <p id="color-desc">여러 필터로 찍은 사진들을 조합하여 우리가 보는 것과 같은 실제 색상의 지구 이미지를 만듭니다. 푸른 바다, 초록 숲, 하얀 구름이 모두 보여요!</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚙️</div>
+                    <h3 id="processing-title">정밀한 보정</h3>
+                    <p id="processing-desc">각 픽셀의 감도 차이를 보정하고, 불필요한 빛을 제거하는 등 여러 단계의 처리 과정을 거쳐 과학적으로 정확한 이미지를 만듭니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline Section -->
+        <section class="section">
+            <h2 class="section-title" id="timeline-title">📅 EPIC의 여정</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>2015년 2월</h3>
+                        <p id="timeline-1">DSCOVR 위성이 플로리다 케이프 커내버럴에서 완벽하게 발사되었습니다.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>2015년 6월</h3>
+                        <p id="timeline-2">DSCOVR가 라그랑주 L1 지점 궤도에 도착했습니다.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>2015년 7월 6일</h3>
+                        <p id="timeline-3">EPIC이 최초로 지구의 전체 이미지를 촬영했습니다!</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>현재</h3>
+                        <p id="timeline-4">EPIC은 매일 60~100분마다 지구를 촬영하여 과학 연구와 기후 관측에 사용되고 있습니다.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Science Applications -->
+        <section class="section">
+            <h2 class="section-title" id="science-title">🔬 과학적 활용</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">☁️</div>
+                    <h3 id="clouds-title">구름 연구</h3>
+                    <p id="clouds-desc">구름의 높이와 반사율을 측정하여 날씨와 기후를 예측합니다.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌿</div>
+                    <h3 id="vegetation-title">식물 관찰</h3>
+                    <p id="vegetation-desc">식물의 성장 상태와 광합성 활동을 모니터링합니다.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🛡️</div>
+                    <h3 id="ozone-title">오존층 측정</h3>
+                    <p id="ozone-desc">대기 중 오존의 양을 측정하여 지구를 보호하는 오존층을 연구합니다.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💨</div>
+                    <h3 id="aerosol-title">에어로졸 분석</h3>
+                    <p id="aerosol-desc">대기 중의 먼지와 미세입자를 관찰하여 대기 질을 연구합니다.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">☀️</div>
+                    <h3 id="uv-title">자외선 측정</h3>
+                    <p id="uv-desc">지표면에 도달하는 자외선의 양을 측정합니다.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌡️</div>
+                    <h3 id="climate-title">기후 변화 연구</h3>
+                    <p id="climate-desc">장기간의 데이터를 통해 지구의 기후 변화를 추적합니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Image Gallery -->
+        <section class="section">
+            <h2 class="section-title" id="gallery-title">🖼️ EPIC이 찍은 지구 사진들</h2>
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <img src="https://epic.gsfc.nasa.gov/archive/natural/2025/12/15/png/epic_1b_20251215005515.png" alt="Earth from EPIC">
+                    <div class="gallery-overlay">
+                        <p id="gallery-1">아시아와 오세아니아 지역</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://epic.gsfc.nasa.gov/archive/natural/2025/12/15/png/epic_1b_20251215061923.png" alt="Earth from EPIC">
+                    <div class="gallery-overlay">
+                        <p id="gallery-2">인도와 중동 지역</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://epic.gsfc.nasa.gov/archive/natural/2025/12/15/png/epic_1b_20251215114330.png" alt="Earth from EPIC">
+                    <div class="gallery-overlay">
+                        <p id="gallery-3">아프리카 대륙</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://epic.gsfc.nasa.gov/archive/natural/2025/12/15/png/epic_1b_20251215170737.png" alt="Earth from EPIC">
+                    <div class="gallery-overlay">
+                        <p id="gallery-4">대서양과 아메리카</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fun Facts -->
+        <section class="section">
+            <div class="info-box" style="background: linear-gradient(135deg, #fc3d21, #ff6b6b);">
+                <h3 id="fun-facts-title">🎉 재미있는 사실들</h3>
+                <ul>
+                    <li id="fact-1">EPIC 카메라로 찍은 각 픽셀은 지구 표면의 약 8x8 km 영역을 나타냅니다!</li>
+                    <li id="fact-2">EPIC은 매년 지구의 계절 변화를 관찰할 수 있습니다. 여름에는 북반구가 초록색으로, 겨울에는 하얗게 변하는 모습을 볼 수 있어요.</li>
+                    <li id="fact-3">때때로 달이 지구와 EPIC 사이를 지나가는 모습도 촬영됩니다!</li>
+                    <li id="fact-4">EPIC의 CCD 센서는 약 -4°F(-20°C)로 냉각되어 더 선명한 이미지를 만듭니다.</li>
+                    <li id="fact-5">라그랑주 L1 지점은 지구와 태양의 중력이 균형을 이루는 특별한 위치입니다.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Technical Details -->
+        <section class="section">
+            <h2 class="section-title" id="tech-title">⚙️ 기술 사양</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3 id="telescope-title">망원경</h3>
+                    <p><strong id="telescope-type">종류:</strong> 30cm 카세그레인 망원경<br>
+                    <strong id="telescope-aperture">초점비:</strong> f/9.6<br>
+                    <strong id="telescope-efficiency">광학 효율:</strong> 70-80%</p>
+                </div>
+                <div class="card">
+                    <h3 id="detector-title">감지기</h3>
+                    <p><strong id="detector-type">종류:</strong> 2048x2048 픽셀 CCD<br>
+                    <strong id="detector-pixel">픽셀 크기:</strong> 15 x 15 마이크로미터<br>
+                    <strong id="detector-temp">작동 온도:</strong> -20°C</p>
+                </div>
+                <div class="card">
+                    <h3 id="wavelength-title">파장 범위</h3>
+                    <p><strong id="wavelength-range">범위:</strong> 317 - 780 nm<br>
+                    <strong id="wavelength-filters">필터 수:</strong> 10개<br>
+                    <strong id="wavelength-bands">밴드:</strong> UV, 가시광선, 근적외선</p>
+                </div>
+                <div class="card">
+                    <h3 id="fov-title">시야각</h3>
+                    <p><strong id="fov-angle">각도:</strong> 0.62도<br>
+                    <strong id="fov-earth">지구 크기:</strong> 0.45-0.53도<br>
+                    <strong id="fov-coverage">커버리지:</strong> 지구 전체</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p id="footer-text">
+            더 알아보기: <a href="https://epic.gsfc.nasa.gov/" target="_blank">NASA EPIC 공식 웹사이트</a> | 
+            <a href="https://epic.gsfc.nasa.gov/about/epic" target="_blank">EPIC 상세 정보</a>
+        </p>
+        <p style="margin-top: 1rem; color: var(--text-secondary);">
+            <span id="footer-credit">Image Credit: NASA/NOAA/DSCOVR EPIC Team</span>
+        </p>
+    </footer>
+
+    <script>
+        // Language translations
+        const translations = {
+            ko: {
+                'main-title': 'NASA EPIC',
+                'lang-toggle': '🌐 English',
+                'hero-title': '우주에서 본 지구의 실시간 모습',
+                'hero-subtitle': 'NASA의 EPIC 카메라가 150만 km 떨어진 우주에서 지구 전체를 촬영합니다',
+                'what-is-title': '🌍 EPIC이란 무엇인가요?',
+                'camera-title': '특별한 카메라',
+                'camera-desc': 'EPIC(Earth Polychromatic Imaging Camera)은 지구의 햇빛 받는 면 전체를 촬영하는 10채널 특수 카메라입니다. 일반 카메라와 달리 10가지 다른 색상 필터를 사용해요!',
+                'satellite-title': 'DSCOVR 위성',
+                'satellite-desc': 'EPIC 카메라는 NOAA의 DSCOVR 위성에 탑재되어 있습니다. 2015년 2월 11일에 발사되어 지구-태양 라그랑주 L1 지점에 위치해 있어요.',
+                'distance-title': '완벽한 위치',
+                'distance-desc': '지구에서 약 150만 km 떨어진 곳에서 촬영합니다. 이 거리는 지구에서 달까지 거리의 약 4배입니다! 이 위치에서 지구 전체가 항상 햇빛을 받는 모습을 볼 수 있어요.',
+                'stats-title': '📊 놀라운 수치들',
+                'stat-channels': '채널 카메라',
+                'stat-distance': 'km 거리',
+                'stat-pixels': '픽셀 해상도',
+                'stat-minutes': '분마다 촬영',
+                'how-title': '🔬 어떻게 작동하나요?',
+                'camera-features-title': '🎯 EPIC 카메라의 특별한 기능',
+                'feature-1': '<strong>10가지 색상 필터:</strong> 자외선부터 근적외선까지 다양한 파장을 감지합니다 (317nm~780nm)',
+                'feature-2': '<strong>큰 망원경:</strong> 30cm 구경의 카세그레인 망원경을 사용해요',
+                'feature-3': '<strong>고해상도 센서:</strong> 2048x2048 픽셀 CCD 센서로 선명한 이미지를 만들어요',
+                'feature-4': '<strong>스마트 촬영:</strong> 이중 필터 휠과 회전 셔터로 정밀하게 노출을 조절합니다',
+                'spectrum-title': '다양한 파장 측정',
+                'spectrum-desc': 'EPIC은 우리 눈으로 볼 수 없는 자외선과 근적외선까지 감지합니다. 각 파장은 오존, 에어로졸, 구름, 식물 등 다른 것들을 관찰하는데 사용됩니다.',
+                'color-title': '실제 색상 이미지',
+                'color-desc': '여러 필터로 찍은 사진들을 조합하여 우리가 보는 것과 같은 실제 색상의 지구 이미지를 만듭니다. 푸른 바다, 초록 숲, 하얀 구름이 모두 보여요!',
+                'processing-title': '정밀한 보정',
+                'processing-desc': '각 픽셀의 감도 차이를 보정하고, 불필요한 빛을 제거하는 등 여러 단계의 처리 과정을 거쳐 과학적으로 정확한 이미지를 만듭니다.',
+                'timeline-title': '📅 EPIC의 여정',
+                'timeline-1': 'DSCOVR 위성이 플로리다 케이프 커내버럴에서 완벽하게 발사되었습니다.',
+                'timeline-2': 'DSCOVR가 라그랑주 L1 지점 궤도에 도착했습니다.',
+                'timeline-3': 'EPIC이 최초로 지구의 전체 이미지를 촬영했습니다!',
+                'timeline-4': 'EPIC은 매일 60~100분마다 지구를 촬영하여 과학 연구와 기후 관측에 사용되고 있습니다.',
+                'science-title': '🔬 과학적 활용',
+                'clouds-title': '구름 연구',
+                'clouds-desc': '구름의 높이와 반사율을 측정하여 날씨와 기후를 예측합니다.',
+                'vegetation-title': '식물 관찰',
+                'vegetation-desc': '식물의 성장 상태와 광합성 활동을 모니터링합니다.',
+                'ozone-title': '오존층 측정',
+                'ozone-desc': '대기 중 오존의 양을 측정하여 지구를 보호하는 오존층을 연구합니다.',
+                'aerosol-title': '에어로졸 분석',
+                'aerosol-desc': '대기 중의 먼지와 미세입자를 관찰하여 대기 질을 연구합니다.',
+                'uv-title': '자외선 측정',
+                'uv-desc': '지표면에 도달하는 자외선의 양을 측정합니다.',
+                'climate-title': '기후 변화 연구',
+                'climate-desc': '장기간의 데이터를 통해 지구의 기후 변화를 추적합니다.',
+                'gallery-title': '🖼️ EPIC이 찍은 지구 사진들',
+                'gallery-1': '아시아와 오세아니아 지역',
+                'gallery-2': '인도와 중동 지역',
+                'gallery-3': '아프리카 대륙',
+                'gallery-4': '대서양과 아메리카',
+                'fun-facts-title': '🎉 재미있는 사실들',
+                'fact-1': 'EPIC 카메라로 찍은 각 픽셀은 지구 표면의 약 8x8 km 영역을 나타냅니다!',
+                'fact-2': 'EPIC은 매년 지구의 계절 변화를 관찰할 수 있습니다. 여름에는 북반구가 초록색으로, 겨울에는 하얗게 변하는 모습을 볼 수 있어요.',
+                'fact-3': '때때로 달이 지구와 EPIC 사이를 지나가는 모습도 촬영됩니다!',
+                'fact-4': 'EPIC의 CCD 센서는 약 -4°F(-20°C)로 냉각되어 더 선명한 이미지를 만듭니다.',
+                'fact-5': '라그랑주 L1 지점은 지구와 태양의 중력이 균형을 이루는 특별한 위치입니다.',
+                'tech-title': '⚙️ 기술 사양',
+                'telescope-title': '망원경',
+                'telescope-type': '종류:',
+                'telescope-aperture': '초점비:',
+                'telescope-efficiency': '광학 효율:',
+                'detector-title': '감지기',
+                'detector-type': '종류:',
+                'detector-pixel': '픽셀 크기:',
+                'detector-temp': '작동 온도:',
+                'wavelength-title': '파장 범위',
+                'wavelength-range': '범위:',
+                'wavelength-filters': '필터 수:',
+                'wavelength-bands': '밴드:',
+                'fov-title': '시야각',
+                'fov-angle': '각도:',
+                'fov-earth': '지구 크기:',
+                'fov-coverage': '커버리지:',
+                'footer-text': '더 알아보기:',
+                'footer-credit': 'Image Credit: NASA/NOAA/DSCOVR EPIC Team'
+            },
+            en: {
+                'main-title': 'NASA EPIC',
+                'lang-toggle': '🌐 한국어',
+                'hero-title': 'Real-Time View of Earth from Space',
+                'hero-subtitle': "NASA's EPIC camera captures the entire Earth from 1.5 million km away in space",
+                'what-is-title': '🌍 What is EPIC?',
+                'camera-title': 'Special Camera',
+                'camera-desc': 'EPIC (Earth Polychromatic Imaging Camera) is a 10-channel special camera that photographs the entire sunlit face of Earth. Unlike regular cameras, it uses 10 different color filters!',
+                'satellite-title': 'DSCOVR Satellite',
+                'satellite-desc': 'The EPIC camera is aboard NOAA\'s DSCOVR satellite. It was launched on February 11, 2015, and is located at the Earth-Sun Lagrange L1 point.',
+                'distance-title': 'Perfect Position',
+                'distance-desc': 'It photographs from about 1.5 million km away from Earth. This distance is about 4 times the distance from Earth to the Moon! From this position, you can always see the entire Earth in sunlight.',
+                'stats-title': '📊 Amazing Numbers',
+                'stat-channels': 'Channel Camera',
+                'stat-distance': 'km Distance',
+                'stat-pixels': 'Pixel Resolution',
+                'stat-minutes': 'Minute Intervals',
+                'how-title': '🔬 How Does It Work?',
+                'camera-features-title': '🎯 EPIC Camera Special Features',
+                'feature-1': '<strong>10 Color Filters:</strong> Detects various wavelengths from ultraviolet to near-infrared (317nm~780nm)',
+                'feature-2': '<strong>Large Telescope:</strong> Uses a 30cm aperture Cassegrain telescope',
+                'feature-3': '<strong>High Resolution Sensor:</strong> Creates clear images with a 2048x2048 pixel CCD sensor',
+                'feature-4': '<strong>Smart Photography:</strong> Precisely controls exposure with dual filter wheel and rotating shutter',
+                'spectrum-title': 'Multiple Wavelength Measurement',
+                'spectrum-desc': 'EPIC detects ultraviolet and near-infrared light that our eyes cannot see. Each wavelength is used to observe different things like ozone, aerosols, clouds, and vegetation.',
+                'color-title': 'True Color Images',
+                'color-desc': 'Combines photos taken with multiple filters to create true color Earth images that look like what we see. Blue oceans, green forests, and white clouds are all visible!',
+                'processing-title': 'Precise Calibration',
+                'processing-desc': 'Goes through multiple processing steps such as correcting sensitivity differences for each pixel and removing unwanted light to create scientifically accurate images.',
+                'timeline-title': '📅 EPIC\'s Journey',
+                'timeline-1': 'DSCOVR satellite was perfectly launched from Cape Canaveral, Florida.',
+                'timeline-2': 'DSCOVR arrived at the Lagrange L1 point orbit.',
+                'timeline-3': 'EPIC took its first full image of Earth!',
+                'timeline-4': 'EPIC photographs Earth every 60-100 minutes daily for scientific research and climate observation.',
+                'science-title': '🔬 Scientific Applications',
+                'clouds-title': 'Cloud Research',
+                'clouds-desc': 'Measures cloud height and reflectivity to predict weather and climate.',
+                'vegetation-title': 'Vegetation Observation',
+                'vegetation-desc': 'Monitors plant growth status and photosynthesis activity.',
+                'ozone-title': 'Ozone Layer Measurement',
+                'ozone-desc': 'Measures the amount of ozone in the atmosphere to study the ozone layer that protects Earth.',
+                'aerosol-title': 'Aerosol Analysis',
+                'aerosol-desc': 'Observes dust and fine particles in the atmosphere to study air quality.',
+                'uv-title': 'UV Measurement',
+                'uv-desc': 'Measures the amount of ultraviolet radiation reaching the surface.',
+                'climate-title': 'Climate Change Research',
+                'climate-desc': 'Tracks Earth\'s climate change through long-term data.',
+                'gallery-title': '🖼️ Earth Photos from EPIC',
+                'gallery-1': 'Asia and Oceania Region',
+                'gallery-2': 'India and Middle East Region',
+                'gallery-3': 'African Continent',
+                'gallery-4': 'Atlantic and Americas',
+                'fun-facts-title': '🎉 Fun Facts',
+                'fact-1': 'Each pixel taken by the EPIC camera represents approximately 8x8 km area on Earth\'s surface!',
+                'fact-2': 'EPIC can observe Earth\'s seasonal changes throughout the year. In summer, the northern hemisphere turns green, and in winter, it turns white.',
+                'fact-3': 'Sometimes the Moon passing between Earth and EPIC is also captured!',
+                'fact-4': 'EPIC\'s CCD sensor is cooled to about -4°F (-20°C) to create clearer images.',
+                'fact-5': 'The Lagrange L1 point is a special location where Earth\'s and Sun\'s gravity are balanced.',
+                'tech-title': '⚙️ Technical Specifications',
+                'telescope-title': 'Telescope',
+                'telescope-type': 'Type:',
+                'telescope-aperture': 'F-ratio:',
+                'telescope-efficiency': 'Optical Efficiency:',
+                'detector-title': 'Detector',
+                'detector-type': 'Type:',
+                'detector-pixel': 'Pixel Size:',
+                'detector-temp': 'Operating Temp:',
+                'wavelength-title': 'Wavelength Range',
+                'wavelength-range': 'Range:',
+                'wavelength-filters': 'Number of Filters:',
+                'wavelength-bands': 'Bands:',
+                'fov-title': 'Field of View',
+                'fov-angle': 'Angle:',
+                'fov-earth': 'Earth Size:',
+                'fov-coverage': 'Coverage:',
+                'footer-text': 'Learn More:',
+                'footer-credit': 'Image Credit: NASA/NOAA/DSCOVR EPIC Team'
+            }
+        };
+
+        let currentLang = 'ko';
+        let currentTheme = 'light';
+
+        // Toggle Language
+        function toggleLanguage() {
+            currentLang = currentLang === 'ko' ? 'en' : 'ko';
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            const trans = translations[currentLang];
+            for (let key in trans) {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (key.startsWith('feature-') || key.startsWith('fact-')) {
+                        element.innerHTML = trans[key];
+                    } else {
+                        element.textContent = trans[key];
+                    }
+                }
+            }
+            document.documentElement.lang = currentLang;
+        }
+
+        // Toggle Theme
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            document.getElementById('theme-toggle').textContent = currentTheme === 'light' ? '🌙' : '☀️';
+        }
+
+        // Auto-update Earth image every 2 hours
+        function updateEarthImage() {
+            const liveImage = document.getElementById('live-image');
+            const now = new Date();
+            const year = now.getUTCFullYear();
+            const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(now.getUTCDate()).padStart(2, '0');
+            
+            // EPIC updates approximately every 60-100 minutes
+            // Use a fixed hour that's likely to have data
+            const imageUrl = `https://epic.gsfc.nasa.gov/archive/natural/${year}/${month}/${day}/png/epic_1b_${year}${month}${day}120000.png`;
+            
+            liveImage.src = imageUrl;
+            liveImage.onerror = function() {
+                // Fallback to a known good image if current date image is not available
+                this.src = 'https://epic.gsfc.nasa.gov/archive/natural/2025/12/15/png/epic_1b_20251215114330.png';
+            };
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateLanguage();
+            // Update image on load
+            updateEarthImage();
+        });
+
+        // Add scroll animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 1s ease forwards';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.card, .stat-card, .gallery-item').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EPIC Earth Live | NASA DSCOVR Satellite</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌍</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&family=Space+Grotesk:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div id="app">
+        <!-- Background Ambient Glow -->
+        <div class="ambient-bg"></div>
+
+        <header class="glass-header">
+            <div class="logo">
+                <div class="pulse-ring"></div>
+                <div class="pulse-dot" id="splash-trigger" title="앱 정보"></div>
+                <h1><span class="bold">EPIC</span> <span class="thin">EARTH LIVE</span></h1>
+            </div>
+
+            <div class="main-nav">
+                <div class="nav-item active" id="nav-enhanced">ENHANCED</div>
+                <div class="nav-item" id="nav-natural">NATURAL</div>
+                <div class="nav-item" id="nav-about">ABOUT EPIC</div>
+            </div>
+
+            <div class="header-right">
+                <div class="lang-switch">
+                    <button id="lang-ko" class="lang-btn active">한</button>
+                    <span class="lang-divider">|</span>
+                    <button id="lang-en" class="lang-btn">En</button>
+                </div>
+                <div class="api-status">
+                    <div class="status-indicator"></div>
+                    <span>NASA DSCOVR / EPIC</span>
+                </div>
+            </div>
+        </header>
+
+        <main id="viewer-container">
+            <!-- Loader -->
+            <div id="loader">
+                <div class="loader-ripple">
+                    <div></div>
+                    <div></div>
+                </div>
+                <p data-i18n="loader">지구로부터 신호를 받는 중...</p>
+            </div>
+
+            <!-- Image Stage -->
+            <div id="image-stage" class="zoom-container">
+                <img id="earth-image" src="" alt="Earth from Space" draggable="false">
+                <div class="image-overlay"></div>
+            </div>
+
+            <!-- Zoom Controls -->
+            <div class="zoom-controls glass">
+                <button id="zoom-in" title="확대">
+                    <i data-lucide="zoom-in"></i>
+                </button>
+                <div class="zoom-divider"></div>
+                <button id="zoom-out" title="축소">
+                    <i data-lucide="zoom-out"></i>
+                </button>
+                <div class="zoom-divider"></div>
+                <button id="zoom-reset" title="초기화">
+                    <i data-lucide="rotate-ccw"></i>
+                </button>
+                <div class="zoom-divider"></div>
+                <button id="magnify-toggle" class="magnify-btn" title="돋보기">
+                    <i data-lucide="search"></i>
+                </button>
+            </div>
+
+            <!-- Magnifier Lens -->
+            <div id="magnifier" class="magnifier-lens" style="display: none;">
+                <div class="magnifier-viewport"></div>
+            </div>
+        </main>
+
+        <!-- Sidebar: Image Info -->
+        <aside class="info-sidebar left glass">
+            <div class="card-header">
+                <i data-lucide="info" class="header-icon"></i>
+                <h3 data-i18n="imageInfo">IMAGE INFORMATION</h3>
+            </div>
+            <div class="metadata-content">
+                <div class="meta-group">
+                    <label data-i18n="fileName">FILE NAME</label>
+                    <div class="meta-value-with-action">
+                        <span id="meta-filename">-</span>
+                        <button id="btn-download" class="icon-btn" title="다운로드">
+                            <i data-lucide="download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="meta-group">
+                    <label data-i18n="processingVersion">PROCESSING VERSION</label>
+                    <span id="meta-version">04</span>
+                </div>
+                <div class="meta-group">
+                    <label data-i18n="distEarth">DISTANCE TO EARTH</label>
+                    <div class="meta-value-with-action">
+                        <span id="meta-dist-earth">-</span>
+                        <button class="icon-btn help-btn" title="도움말">
+                            <i data-lucide="help-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="meta-group">
+                    <label data-i18n="distSun">DISTANCE TO SUN</label>
+                    <div class="meta-value-with-action">
+                        <span id="meta-dist-sun">-</span>
+                        <button class="icon-btn refresh-btn" title="새로고침">
+                            <i data-lucide="refresh-cw"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="meta-group">
+                    <label data-i18n="sunEarth">SUN TO EARTH</label>
+                    <div class="meta-value-with-action">
+                        <span id="meta-sun-earth">-</span>
+                        <button class="icon-btn refresh-btn" title="새로고침">
+                            <i data-lucide="refresh-cw"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="meta-group">
+                    <label data-i18n="sevAngle">SEV ANGLE</label>
+                    <div class="meta-value-with-action">
+                        <span id="meta-sev-angle">-</span>
+                        <button class="icon-btn help-btn" title="도움말">
+                            <i data-lucide="help-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="meta-divider"></div>
+                <div class="meta-group">
+                    <label data-i18n="identifier">IDENTIFIER</label>
+                    <span id="meta-id">-</span>
+                </div>
+                <div class="meta-group">
+                    <label data-i18n="dateTime">DATE & TIME</label>
+                    <span id="meta-datetime">-</span>
+                </div>
+                <div class="meta-row">
+                    <div class="meta-group">
+                        <label data-i18n="latitude">LATITUDE</label>
+                        <span id="meta-lat">-</span>
+                    </div>
+                    <div class="meta-group">
+                        <label data-i18n="longitude">LONGITUDE</label>
+                        <span id="meta-lon">-</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Slideshow Controls Panel -->
+        <aside class="slideshow-controls-panel glass">
+            <div class="card-header">
+                <i data-lucide="slideshow" class="header-icon"></i>
+                <h3 data-i18n="slideshowControls">SLIDESHOW CONTROLS</h3>
+            </div>
+            <div class="slideshow-content">
+                <div class="slideshow-info">
+                    <div class="slideshow-current">
+                        <span data-i18n="showing">Showing</span> <strong id="slideshow-current-num">1</strong> <span data-i18n="of">of</span> <strong id="slideshow-total-num">0</strong>
+                    </div>
+                    <div class="slideshow-date">
+                        <i data-lucide="calendar" class="date-icon"></i>
+                        <span id="slideshow-date">-</span>
+                    </div>
+                </div>
+                <div class="slideshow-buttons">
+                    <button id="btn-play-slideshow" class="slideshow-btn" title="재생">
+                        <i data-lucide="play" id="play-slideshow-icon"></i>
+                        <span id="play-slideshow-text" data-i18n="play">Play</span>
+                    </button>
+                    <button id="btn-toggle-date" class="slideshow-btn" title="날짜 토글">
+                        <i data-lucide="calendar"></i>
+                        <span data-i18n="toggleDate">Toggle Date</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Side: Timeline / Filmstrip -->
+        <aside class="filmstrip-container right glass">
+            <div class="card-header">
+                <h3 data-i18n="dailySequence">DAILY SEQUENCE</h3>
+                <span id="sequence-count">0/0</span>
+            </div>
+            <div class="sequence-date">
+                <i data-lucide="calendar" class="date-icon-small"></i>
+                <span id="sequence-date">-</span>
+            </div>
+            <div id="filmstrip" class="filmstrip">
+                <!-- Thumbnails injected here -->
+            </div>
+        </aside>
+
+        <!-- Footer: Slideshow & Playback -->
+        <footer class="playback-bar glass">
+            <div class="playback-controls">
+                <button id="btn-prev" class="play-btn" title="이전">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <path fill="currentColor" d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
+                    </svg>
+                </button>
+
+                <button id="btn-play-pause" class="play-btn main" title="재생">
+                    <div class="play-icon"></div>
+                </button>
+
+                <button id="btn-next" class="play-btn" title="다음">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="timeline-slider-wrapper">
+                <span id="current-time-label">00:00:00</span>
+                <div class="slider-container">
+                    <input type="range" id="time-slider" min="0" max="0" value="0">
+                    <div class="slider-progress" id="slider-progress"></div>
+                </div>
+                <span id="total-time-label">--:--:--</span>
+            </div>
+
+            <div class="utility-controls">
+                <div class="speed-control">
+                    <label data-i18n="speed">SPEED</label>
+                    <select id="play-speed">
+                        <option value="2000">1x</option>
+                        <option value="1000">2x</option>
+                        <option value="500">4x</option>
+                    </select>
+                </div>
+                <button id="btn-fullscreen" class="util-btn" title="전체화면">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor"
+                            d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+                    </svg>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Splash Modal -->
+    <div id="splash-modal" class="modal-overlay">
+        <div class="splash-container glass">
+            <button id="splash-close" class="modal-close-btn">×</button>
+            
+            <!-- Hero Image -->
+            <div class="splash-hero">
+                <img src="splash.jpg" alt="Earth Live - EPIC Satellite" class="splash-hero-image">
+            </div>
+            
+            <!-- App Info -->
+            <div class="splash-content">
+                <div class="splash-title">
+                    <h1><span class="bold">EPIC</span> <span class="thin">EARTH LIVE</span></h1>
+                    <p class="splash-tagline" data-i18n="splashTagline">우주에서 바라본 지구의 실시간 모습</p>
+                </div>
+                
+                <div class="splash-info-grid">
+                    <!-- App Info -->
+                    <div class="splash-info-card">
+                        <div class="splash-info-icon"><i data-lucide="info"></i></div>
+                        <h3 data-i18n="splashAppInfo">앱 정보</h3>
+                        <p data-i18n="splashAppDesc">NASA EPIC API를 활용하여 DSCOVR 위성이 촬영한 지구 이미지를 실시간으로 제공하는 웹 애플리케이션입니다.</p>
+                        <div class="splash-version">v1.0.0</div>
+                    </div>
+                    
+                    <!-- Tech Stack -->
+                    <div class="splash-info-card">
+                        <div class="splash-info-icon"><i data-lucide="code-2"></i></div>
+                        <h3 data-i18n="splashTechStack">기술 스택</h3>
+                        <div class="splash-tech-tags">
+                            <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener" class="tech-tag">HTML5</a>
+                            <a href="https://developer.mozilla.org/en-US/docs/Web/CSS" target="_blank" rel="noopener" class="tech-tag">CSS3</a>
+                            <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener" class="tech-tag">JavaScript</a>
+                            <a href="https://vitejs.dev/" target="_blank" rel="noopener" class="tech-tag">Vite</a>
+                            <a href="https://lucide.dev/" target="_blank" rel="noopener" class="tech-tag">Lucide Icons</a>
+                        </div>
+                    </div>
+                    
+                    <!-- API -->
+                    <div class="splash-info-card">
+                        <div class="splash-info-icon"><i data-lucide="satellite"></i></div>
+                        <h3 data-i18n="splashApiTitle">사용 API</h3>
+                        <div class="splash-api-links">
+                            <a href="https://epic.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA EPIC</a>
+                            <span class="api-divider">•</span>
+                            <a href="https://www.nesdis.noaa.gov/current-satellite-missions/currently-flying/dscovr-deep-space-climate-observatory" target="_blank" rel="noopener">DSCOVR</a>
+                            <span class="api-divider">•</span>
+                            <a href="https://wsrv.nl/" target="_blank" rel="noopener">wsrv.nl</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Developer -->
+                    <div class="splash-info-card">
+                        <div class="splash-info-icon"><i data-lucide="user"></i></div>
+                        <h3 data-i18n="splashDeveloper">개발자</h3>
+                        <div class="splash-developer">
+                            <a href="https://jvibeschool.com/" target="_blank" rel="noopener" class="developer-name-link">Jinho Jung</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="splash-footer">
+                    <p>© 2026 JVIBEschool. Powered by NASA EPIC API.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About EPIC Modal -->
+    <div id="about-modal" class="modal-overlay">
+        <div class="modal-container glass">
+            <div class="modal-header">
+                <h2>ABOUT EPIC</h2>
+                <button id="modal-close" class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-content">
+                <!-- Hero Section -->
+                <section class="about-section">
+                    <h3 class="about-title">우주에서 본 지구의 실시간 모습</h3>
+                    <p class="about-subtitle">NASA의 EPIC 카메라가 150만 km 떨어진 우주에서 지구 전체를 촬영합니다</p>
+                </section>
+
+                <!-- What is EPIC -->
+                <section class="about-section">
+                    <h3 class="about-section-title">
+                        <i data-lucide="globe" class="section-title-icon"></i>
+                        EPIC이란 무엇인가요?
+                    </h3>
+                    <div class="about-card-grid">
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="camera"></i></div>
+                            <h4>특별한 카메라</h4>
+                            <p>EPIC(Earth Polychromatic Imaging Camera)은 지구의 햇빛 받는 면 전체를 촬영하는 10채널 특수 카메라입니다. 일반 카메라와 달리 10가지 다른 색상 필터를 사용해요!</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="satellite"></i></div>
+                            <h4>DSCOVR 위성</h4>
+                            <p>EPIC 카메라는 NOAA의 DSCOVR 위성에 탑재되어 있습니다. 2015년 2월 11일에 발사되어 지구-태양 라그랑주 L1 지점에 위치해 있어요.</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="map-pin"></i></div>
+                            <h4>완벽한 위치</h4>
+                            <p>지구에서 약 150만 km 떨어진 곳에서 촬영합니다. 이 거리는 지구에서 달까지 거리의 약 4배입니다! 이 위치에서 지구 전체가 항상 햇빛을 받는 모습을 볼 수 있어요.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Stats -->
+                <section class="about-section">
+                    <h3 class="about-section-title">
+                        <i data-lucide="bar-chart-3" class="section-title-icon"></i>
+                        놀라운 수치들
+                    </h3>
+                    <div class="about-stats">
+                        <div class="about-stat-card">
+                            <span class="about-stat-number">10</span>
+                            <span class="about-stat-label">채널 카메라</span>
+                        </div>
+                        <div class="about-stat-card">
+                            <span class="about-stat-number">150만</span>
+                            <span class="about-stat-label">km 거리</span>
+                        </div>
+                        <div class="about-stat-card">
+                            <span class="about-stat-number">2048</span>
+                            <span class="about-stat-label">픽셀 해상도</span>
+                        </div>
+                        <div class="about-stat-card">
+                            <span class="about-stat-number">60~100</span>
+                            <span class="about-stat-label">분마다 촬영</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- How it Works -->
+                <section class="about-section">
+                    <h3 class="about-section-title">
+                        <i data-lucide="flask-conical" class="section-title-icon"></i>
+                        어떻게 작동하나요?
+                    </h3>
+                    <div class="about-info-box">
+                        <h4>
+                            <i data-lucide="target" class="info-box-icon"></i>
+                            EPIC 카메라의 특별한 기능
+                        </h4>
+                        <ul>
+                            <li><strong>10가지 색상 필터:</strong> 자외선부터 근적외선까지 다양한 파장을 감지합니다 (317nm~780nm)</li>
+                            <li><strong>큰 망원경:</strong> 30cm 구경의 카세그레인 망원경을 사용해요</li>
+                            <li><strong>고해상도 센서:</strong> 2048x2048 픽셀 CCD 센서로 선명한 이미지를 만들어요</li>
+                            <li><strong>스마트 촬영:</strong> 이중 필터 휠과 회전 셔터로 정밀하게 노출을 조절합니다</li>
+                        </ul>
+                    </div>
+                    <div class="about-card-grid" style="margin-top: 2rem;">
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="rainbow"></i></div>
+                            <h4>다양한 파장 측정</h4>
+                            <p>EPIC은 우리 눈으로 볼 수 없는 자외선과 근적외선까지 감지합니다. 각 파장은 오존, 에어로졸, 구름, 식물 등 다른 것들을 관찰하는데 사용됩니다.</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="palette"></i></div>
+                            <h4>실제 색상 이미지</h4>
+                            <p>여러 필터로 찍은 사진들을 조합하여 우리가 보는 것과 같은 실제 색상의 지구 이미지를 만듭니다. 푸른 바다, 초록 숲, 하얀 구름이 모두 보여요!</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="settings"></i></div>
+                            <h4>정밀한 보정</h4>
+                            <p>각 픽셀의 감도 차이를 보정하고, 불필요한 빛을 제거하는 등 여러 단계의 처리 과정을 거쳐 과학적으로 정확한 이미지를 만듭니다.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Timeline -->
+                <section class="about-section">
+                    <h3 class="about-section-title">
+                        <i data-lucide="calendar" class="section-title-icon"></i>
+                        EPIC의 여정
+                    </h3>
+                    <div class="about-timeline">
+                        <div class="about-timeline-item">
+                            <div class="about-timeline-dot"></div>
+                            <div class="about-timeline-content">
+                                <h4>2015년 2월</h4>
+                                <p>DSCOVR 위성이 플로리다 케이프 커내버럴에서 완벽하게 발사되었습니다.</p>
+                            </div>
+                        </div>
+                        <div class="about-timeline-item">
+                            <div class="about-timeline-dot"></div>
+                            <div class="about-timeline-content">
+                                <h4>2015년 6월</h4>
+                                <p>DSCOVR가 라그랑주 L1 지점 궤도에 도착했습니다.</p>
+                            </div>
+                        </div>
+                        <div class="about-timeline-item">
+                            <div class="about-timeline-dot"></div>
+                            <div class="about-timeline-content">
+                                <h4>2015년 7월 6일</h4>
+                                <p>EPIC이 최초로 지구의 전체 이미지를 촬영했습니다!</p>
+                            </div>
+                        </div>
+                        <div class="about-timeline-item">
+                            <div class="about-timeline-dot"></div>
+                            <div class="about-timeline-content">
+                                <h4>현재</h4>
+                                <p>EPIC은 매일 60~100분마다 지구를 촬영하여 과학 연구와 기후 관측에 사용되고 있습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Science Applications -->
+                <section class="about-section">
+                    <h3 class="about-section-title">
+                        <i data-lucide="microscope" class="section-title-icon"></i>
+                        과학적 활용
+                    </h3>
+                    <div class="about-card-grid">
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="cloud"></i></div>
+                            <h4>구름 연구</h4>
+                            <p>구름의 높이와 반사율을 측정하여 날씨와 기후를 예측합니다.</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="sprout"></i></div>
+                            <h4>식물 관찰</h4>
+                            <p>식물의 성장 상태와 광합성 활동을 모니터링합니다.</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="shield"></i></div>
+                            <h4>오존층 측정</h4>
+                            <p>대기 중 오존의 양을 측정하여 지구를 보호하는 오존층을 연구합니다.</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="wind"></i></div>
+                            <h4>에어로졸 분석</h4>
+                            <p>대기 중의 먼지와 미세입자를 관찰하여 대기 질을 연구합니다.</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="sun"></i></div>
+                            <h4>자외선 측정</h4>
+                            <p>지표면에 도달하는 자외선의 양을 측정합니다.</p>
+                        </div>
+                        <div class="about-card">
+                            <div class="about-card-icon"><i data-lucide="thermometer"></i></div>
+                            <h4>기후 변화 연구</h4>
+                            <p>장기간의 데이터를 통해 지구의 기후 변화를 추적합니다.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Fun Facts -->
+                <section class="about-section">
+                    <div class="about-info-box about-fun-facts">
+                        <h4>
+                            <i data-lucide="sparkles" class="info-box-icon"></i>
+                            재미있는 사실들
+                        </h4>
+                        <ul>
+                            <li>EPIC 카메라로 찍은 각 픽셀은 지구 표면의 약 8x8 km 영역을 나타냅니다!</li>
+                            <li>EPIC은 매년 지구의 계절 변화를 관찰할 수 있습니다. 여름에는 북반구가 초록색으로, 겨울에는 하얗게 변하는 모습을 볼 수 있어요.</li>
+                            <li>때때로 달이 지구와 EPIC 사이를 지나가는 모습도 촬영됩니다!</li>
+                            <li>EPIC의 CCD 센서는 약 -4°F(-20°C)로 냉각되어 더 선명한 이미지를 만듭니다.</li>
+                            <li>라그랑주 L1 지점은 지구와 태양의 중력이 균형을 이루는 특별한 위치입니다.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Technical Details -->
+                <section class="about-section">
+                    <h3 class="about-section-title">
+                        <i data-lucide="cog" class="section-title-icon"></i>
+                        기술 사양
+                    </h3>
+                    <div class="about-card-grid">
+                        <div class="about-card">
+                            <h4>망원경</h4>
+                            <p><strong>종류:</strong> 30cm 카세그레인 망원경<br>
+                            <strong>초점비:</strong> f/9.6<br>
+                            <strong>광학 효율:</strong> 70-80%</p>
+                        </div>
+                        <div class="about-card">
+                            <h4>감지기</h4>
+                            <p><strong>종류:</strong> 2048x2048 픽셀 CCD<br>
+                            <strong>픽셀 크기:</strong> 15 x 15 마이크로미터<br>
+                            <strong>작동 온도:</strong> -20°C</p>
+                        </div>
+                        <div class="about-card">
+                            <h4>파장 범위</h4>
+                            <p><strong>범위:</strong> 317 - 780 nm<br>
+                            <strong>필터 수:</strong> 10개<br>
+                            <strong>밴드:</strong> UV, 가시광선, 근적외선</p>
+                        </div>
+                        <div class="about-card">
+                            <h4>시야각</h4>
+                            <p><strong>각도:</strong> 0.62도<br>
+                            <strong>지구 크기:</strong> 0.45-0.53도<br>
+                            <strong>커버리지:</strong> 지구 전체</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Footer Links -->
+                <section class="about-section about-footer">
+                    <p>
+                        더 알아보기: <a href="https://epic.gsfc.nasa.gov/" target="_blank">NASA EPIC 공식 웹사이트</a> | 
+                        <a href="https://epic.gsfc.nasa.gov/about/epic" target="_blank">EPIC 상세 정보</a>
+                    </p>
+                    <p style="margin-top: 1rem; color: var(--text-dim);">
+                        Image Credit: NASA/NOAA/DSCOVR EPIC Team
+                    </p>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        // Initialize Lucide Icons after page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+
+</html>
